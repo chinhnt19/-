@@ -1,5 +1,7 @@
 document/
 backup/
+scripts/
+exports/adhoc/
 
 CLAUDE.md
 desktop.ini
@@ -10,4 +12,4 @@ __pycache__/
 *.pyc
 .venv/
 reference/
-
+note.txt

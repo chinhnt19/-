@@ -37,6 +37,20 @@ from services.normalize import nfkc
 # cell with no AND/exclusion clause -- handled by the generic prose parser.
 _SIMPLE_OR_PROSE_CODES = {"K", "T", "F", "N", "PA", "PL", "UR"}
 
+# "COVID-19" as literally written in D1_disease.csv rows D1-06/D1-15 uses an
+# ASCII hyphen, but NFKC does not fold every dash-like codepoint to it: real
+# EHR data was found (session exploring giai doan 2 candidates, 2026-11-25)
+# to write the separator as U+2212 MINUS SIGN or U+30FC KATAKANA-HIRAGANA
+# PROLONGED SOUND MARK, neither of which NFKC-normalizes to "-". Matching
+# literal "COVID-19" after NFKC alone missed 5,225/5,848 (89%) of COVID
+# disease_name rows in document/B/orca_snapshot.db. This regex tolerates any
+# dash-like separator (or none) between "COVID" and "19".
+_COVID19_RE = re.compile(r"COVID[-−ー－‐-―]?19")
+
+
+def _contains_covid19(text: str) -> bool:
+    return _COVID19_RE.search(text) is not None
+
 
 @dataclass(frozen=True)
 class D1MatchResult:
@@ -71,7 +85,7 @@ def _any_term_matches(text: str, rows: list[D1MatchTerm]) -> bool:
 def _match_pv(text: str) -> bool:
     """D1-06 PV -- "COVID-19・コロナ・インフルエンザ（「インフルエンザ菌」を除く）・
     RSウイルス・「ウイルス性」と「肺炎」を含む" (D1_disease.csv row D1-06)."""
-    if "COVID-19" in text or "コロナ" in text or "RSウイルス" in text:
+    if _contains_covid19(text) or "コロナ" in text or "RSウイルス" in text:
         return True
     if "インフルエンザ" in text and "インフルエンザ菌" not in text:
         return True
@@ -83,7 +97,7 @@ def _match_pv(text: str) -> bool:
 def _match_vi(text: str) -> bool:
     """D1-15 VI -- "COVID-19・コロナウイルス・インフルエンザ（菌を除く）・
     RSウイルス・「ウイルス感染症」・サイトメガロウイルスを含む" (row D1-15)."""
-    if any(t in text for t in ("COVID-19", "コロナウイルス", "RSウイルス", "ウイルス感染症", "サイトメガロウイルス")):
+    if _contains_covid19(text) or any(t in text for t in ("コロナウイルス", "RSウイルス", "ウイルス感染症", "サイトメガロウイルス")):
         return True
     if "インフルエンザ" in text and "インフルエンザ菌" not in text:
         return True

@@ -31,6 +31,7 @@ PAGE_DEFS = [
     ("pages/4_Chi_tiet_benh_nhan.py", "nav.detail", "🔍", "chi-tiet-benh-nhan"),
     ("pages/5_Xuat_du_lieu.py", "nav.export", "📤", "xuat-du-lieu"),
     ("pages/6_Giai_thich_thuat_ngu.py", "nav.glossary", "📖", "giai-thich-thuat-ngu"),
+    ("pages/7_Nhap_lieu_thu_cong.py", "nav.manual_entry", "✍️", "nhap-lieu-thu-cong"),
 ]
 
 pages = [

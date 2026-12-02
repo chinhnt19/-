@@ -14,7 +14,8 @@ import pandas as pd
 import streamlit as st
 
 from database.db_access import (
-    get_distinct_patient_count, get_fetched_at_range, get_patient_counts_by_clinic, get_table_row_counts,
+    DEFAULT_DB_PATH, get_distinct_patient_count, get_fetched_at_range, get_patient_counts_by_clinic,
+    get_table_row_counts,
 )
 from rules.clinic_tool_mapping import NAHT_CLINIC_IDS, ZERO_DATA_CLINIC_IDS, clinic_group
 from services.i18n import language_selector, t
@@ -23,6 +24,16 @@ st.set_page_config(page_title="AGRI CARE Phase 0 — Cohort Tool", layout="wide"
 language_selector()
 st.title("AGRI CARE — Phase 0 Cohort Analysis Tool")
 st.caption(t("home.caption"))
+
+if not DEFAULT_DB_PATH.exists():
+    # Tìm kiếm/Thống kê/Danh sách ứng viên/Chi tiết (pages 1-4) đều cần DB
+    # thật nên vẫn phải dừng -- nhưng trang Nhập liệu thủ công (page 7) xử
+    # lý trực tiếp 1 file CSV review đã xuất ra, không cần DB, nên vẫn mở
+    # được. Banner này thay cho get_connection() tự st.stop() với thông
+    # báo chung "Không tìm thấy database" không gợi ý được lối đi tiếp.
+    st.warning(t("common.no_db_banner"))
+    st.page_link("pages/7_Nhap_lieu_thu_cong.py", label=t("common.link_to_manual_entry"), icon="✍️")
+    st.stop()
 
 conn = get_connection()
 clinics = get_clinic_master_cached()

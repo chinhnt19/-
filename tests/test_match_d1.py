@@ -17,6 +17,15 @@ D1 = load_d1()
     ("肺癌", "K", "A"),
     ("肺結核", "T", "A"),
     ("COVID-19肺炎", "PV", "A"),
+    # Real EHR data (document/B/orca_snapshot.db) writes the separator as
+    # U+2212 MINUS SIGN or U+30FC PROLONGED SOUND MARK, not ASCII hyphen --
+    # neither folds to "-" under NFKC. 89% of COVID disease_name rows used
+    # one of these two and were silently dropped before this fix.
+    ("ＣＯＶＩＤ−19の疑い", "PV", "S"),
+    ("ＣＯＶＩＤー19肺炎", "PV", "A"),
+    # COVID branch always resolves PV (order 6) before VI (order 15) is ever
+    # reached, same as the existing インフルエンザ感染症 case above.
+    ("ＣＯＶＩＤ−19感染症", "PV", "A"),
     ("ウイルス性肺炎", "PV", "A"),
     # PV's "インフルエンザ(除く「インフルエンザ菌」)" branch has no AND-肺炎
     # requirement in the source text (it is its own OR term, distinct from

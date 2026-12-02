@@ -422,6 +422,7 @@ _STRINGS: dict[str, dict[str, str]] = {
     "nav.detail": {"vi": "Chi tiết bệnh nhân", "ja": "患者詳細"},
     "nav.export": {"vi": "Xuất dữ liệu", "ja": "データ出力"},
     "nav.glossary": {"vi": "Giải thích thuật ngữ", "ja": "用語解説"},
+    "nav.manual_entry": {"vi": "Nhập liệu thủ công", "ja": "手動データ入力"},
     # ---- Tab "Cách hoạt động" (ADDENDUM 2026-11-06, bản giải thích phi kỹ thuật) ----
     "how.caption": {
         "vi": "Tab này giải thích tool đang làm gì theo ngôn ngữ phi kỹ thuật — các bảng "
@@ -704,6 +705,16 @@ _STRINGS: dict[str, dict[str, str]] = {
     # ---- Dùng chung giữa nhiều trang (sau khi tìm kiếm) --------------------
     "common.no_run_warning": {"vi": "Chưa chạy tìm kiếm.", "ja": "検索がまだ実行されていません。"},
     "common.link_to_search": {"vi": "➜ Sang trang Tìm kiếm", "ja": "➜ 検索ページへ"},
+    "common.no_db_banner": {
+        "vi": "⚠ Không tìm thấy database gốc. Trang Tìm kiếm/Thống kê/Danh sách ứng viên/Chi tiết cần database "
+              "thật nên không mở được lúc này — nhưng bạn vẫn có thể mở trang Nhập liệu thủ công để xem/sửa "
+              "một file CSV review đã xuất ra trước đó.",
+        "ja": "⚠ 元データベースが見つかりません。検索／統計／候補一覧／詳細ページは実データベースが必要なため"
+              "現在開けませんが、以前に出力したレビューCSVを確認・編集する「手動データ入力」ページは開けます。",
+    },
+    "common.link_to_manual_entry": {
+        "vi": "➜ Sang trang Nhập liệu thủ công", "ja": "➜ 手動データ入力ページへ",
+    },
     # ---- Trang "Thống kê" (Block 4) -----------------------------------------
     "stats.title": {"vi": "Thống kê ứng viên (Block 4)", "ja": "候補統計（Block 4）"},
     "stats.no_candidates": {
@@ -1105,4 +1116,62 @@ _STRINGS: dict[str, dict[str, str]] = {
     "col.category": {"vi": "Phân loại (nguyên bản)", "ja": "分類（原文）"},
     "col.confirmation_status": {"vi": "Trạng thái xác nhận", "ja": "確認状況"},
     "col.source": {"vi": "Nguồn (tài liệu + mục/bảng)", "ja": "出典（文書＋章・表）"},
+    # ---- Trang "Nhập liệu thủ công" (page 7 -- không cần database) ---------
+    "manual_entry.title": {
+        "vi": "Nhập liệu thủ công (không cần database)", "ja": "手動データ入力（データベース不要）",
+    },
+    "manual_entry.caption": {
+        "vi": "Dùng khi không có database gốc — upload file CSV review đã xuất ra (41 cột) để xem và sửa trực "
+              "tiếp trên web. Chỉ sửa được cột B (rà soát) và C (QC); cột A (do tool trích xuất từ database) "
+              "luôn khoá, không sửa được.",
+        "ja": "元データベースがない場合に使用します — 出力済みのレビューCSV（41列）をアップロードし、ブラウザ"
+              "上で直接確認・編集します。編集できるのはB列（レビュー）とC列（QC）のみ — A列（ツールがデータ"
+              "ベースから抽出した列）は常にロックされ編集できません。",
+    },
+    "manual_entry.session_warning": {
+        "vi": "⚠ Dữ liệu đang sửa chỉ lưu tạm trong trình duyệt của phiên này — tải về (nút dưới bảng) trước "
+              "khi đóng tab/tải lại trang, nếu không sẽ mất.",
+        "ja": "⚠ 編集中のデータはこのブラウザのセッションに一時保存されているだけです — タブを閉じる／再読み"
+              "込みする前に、表の下のボタンでダウンロードしてください。しないと失われます。",
+    },
+    "manual_entry.upload_label": {
+        "vi": "Tải lên file CSV review (41 cột, hoặc 41 cột + edited_at nếu đang sửa tiếp)",
+        "ja": "レビューCSVをアップロード（41列、または編集を続ける場合は41列＋edited_at）",
+    },
+    "manual_entry.upload_caption": {
+        "vi": "File này là output của trang Xuất dữ liệu (page 5), hoặc file đã tải về từ chính trang này ở "
+              "vòng sửa trước.",
+        "ja": "このファイルは「データ出力」ページ（page 5）の出力、または本ページから前回ダウンロードした"
+              "ファイルです。",
+    },
+    "manual_entry.header_error": {
+        "vi": "❌ Cột trong file không khớp 41 cột chuẩn (CSV設計説明書v1.3.1 §4) — có thể đã bị đổi tên/thứ "
+              "tự/xoá cột khi mở bằng Excel. Không thể nạp file này.",
+        "ja": "❌ ファイルの列が41列の標準仕様（CSV設計説明書v1.3.1 §4）と一致しません — Excelで開いた際に"
+              "列名・順序が変わったか、列が削除された可能性があります。このファイルは読み込めません。",
+    },
+    "manual_entry.loaded_msg": {"vi": "Đã nạp {n} dòng.", "ja": "{n}行を読み込みました。"},
+    "manual_entry.editor_header": {"vi": "Bảng nhập liệu", "ja": "入力テーブル"},
+    "manual_entry.editor_caption": {
+        "vi": "Cột A (bên trái, khoá) là dữ liệu tool trích xuất từ database — không sửa được. Cột B/C (sửa "
+              "được) dành cho rà soát viên điền tay. Di chuột vào tên cột để xem chú thích.",
+        "ja": "A列（左側、ロック）はツールがデータベースから抽出したデータで編集できません。B／C列（編集可）"
+              "はレビュー担当者が手入力する欄です。列名にマウスを合わせると説明が表示されます。",
+    },
+    "manual_entry.preview_header": {"vi": "Xem trước trước khi tải về", "ja": "ダウンロード前のプレビュー"},
+    "manual_entry.legend_error": {
+        "vi": "🟥 Đậm, đỏ: dòng có lỗi QC (エラー) cần xử lý", "ja": "🟥 太字・赤：QCエラー（エラー）があり対応が必要な行",
+    },
+    "manual_entry.legend_changed": {
+        "vi": "🟨 Đậm, nền nhạt: dòng vừa sửa trong lần này, chưa tải về",
+        "ja": "🟨 太字・薄い背景：今回編集した行（まだダウンロードしていない）",
+    },
+    "manual_entry.legend_normal": {"vi": "Không màu: chưa sửa, không có lỗi", "ja": "通常（色なし）：未編集・エラーなし"},
+    "manual_entry.download_button": {
+        "vi": "⬇️ Tải về file đã sửa (41 cột + edited_at)", "ja": "⬇️ 編集済みファイルをダウンロード（41列＋edited_at）",
+    },
+    "manual_entry.qc_header": {
+        "vi": "Kiểm tra V01-V09 (chỉ cảnh báo, không chặn tải về)",
+        "ja": "V01-V09チェック（警告のみ、ダウンロードは制限されません）",
+    },
 }
