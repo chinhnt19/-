@@ -1170,6 +1170,14 @@ _STRINGS: dict[str, dict[str, str]] = {
     "manual_entry.download_button": {
         "vi": "⬇️ Tải về file đã sửa (41 cột + edited_at)", "ja": "⬇️ 編集済みファイルをダウンロード（41列＋edited_at）",
     },
+    "manual_entry.duplicate_key_error": {
+        "vi": "❌ episode_id/candidate_id bị trùng giữa nhiều dòng ({key}) -- không thể theo dõi audit trail "
+              "theo dòng một cách an toàn. Hãy sửa file nguồn (đảm bảo episode_id/candidate_id là duy nhất) "
+              "rồi tải lên lại.",
+        "ja": "❌ episode_id／candidate_idが複数行で重複しています（{key}）-- 行単位の監査証跡を安全に追跡"
+              "できません。元ファイルを修正（episode_id／candidate_idを一意にする）してから再アップロードし"
+              "てください。",
+    },
     "manual_entry.qc_header": {
         "vi": "Kiểm tra V01-V09 (chỉ cảnh báo, không chặn tải về)",
         "ja": "V01-V09チェック（警告のみ、ダウンロードは制限されません）",

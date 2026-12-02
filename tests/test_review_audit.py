@@ -6,8 +6,8 @@ import pytest
 from exports.qc_checks import check_all
 from models.csv_schemas import UNIFIED_CSV_COLUMNS
 from services.review_audit import (
-    EDITED_AT_COLUMN, HeaderMismatchError, changed_row_indices, error_row_indices,
-    merge_edited_at, row_key, style_preview, to_export_df, validate_header,
+    DuplicateRowKeyError, EDITED_AT_COLUMN, HeaderMismatchError, changed_row_indices,
+    error_row_indices, merge_edited_at, row_key, style_preview, to_export_df, validate_header,
 )
 
 
@@ -69,6 +69,13 @@ def test_changed_row_indices_detects_bc_column_change():
     baseline = [_full_row(episode_id="EP1", case_status="")]
     current = [_full_row(episode_id="EP1", case_status="対象")]  # B column changed
     assert changed_row_indices(current, baseline) == {0}
+
+
+def test_changed_row_indices_raises_on_duplicate_baseline_key():
+    baseline = [_full_row(episode_id="EP1"), _full_row(episode_id="EP1")]  # same episode_id twice
+    current = [_full_row(episode_id="EP1"), _full_row(episode_id="EP1")]
+    with pytest.raises(DuplicateRowKeyError):
+        changed_row_indices(current, baseline)
 
 
 def test_error_row_indices_only_counts_error_severity():

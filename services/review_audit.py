@@ -46,6 +46,18 @@ class HeaderMismatchError(ValueError):
         super().__init__(f"Header không khớp 41 cột chuẩn (+ {EDITED_AT_COLUMN} tuỳ chọn): {found}")
 
 
+class DuplicateRowKeyError(ValueError):
+    """episode_id/candidate_id trùng giữa >=2 dòng trong cùng 1 file -- không
+    thể quy mỗi dòng về đúng baseline của nó, nên audit trail (changed/
+    first_changed_at) có thể gán nhầm cho sai dòng nếu lặng lẽ cho qua. Raise
+    lỗi để trang 7 báo rõ cho người dùng sửa file nguồn, thay vì âm thầm ghi
+    đè 1 trong 2 dòng trùng khi build dict theo key (CLAUDE.md mục 3 "Preserve
+    search evidence...for reproducibility")."""
+    def __init__(self, key: str):
+        self.key = key
+        super().__init__(f"episode_id/candidate_id bị trùng giữa nhiều dòng: {key!r}")
+
+
 def validate_header(columns: list[str]) -> None:
     if list(columns) not in _EXPECTED_HEADERS:
         raise HeaderMismatchError(list(columns))
@@ -59,7 +71,13 @@ def row_key(row: dict, fallback_index: int) -> str:
 
 
 def _index_by_key(rows: list[dict]) -> dict[str, dict]:
-    return {row_key(r, i): r for i, r in enumerate(rows)}
+    out: dict[str, dict] = {}
+    for i, row in enumerate(rows):
+        key = row_key(row, i)
+        if key in out:
+            raise DuplicateRowKeyError(key)
+        out[key] = row
+    return out
 
 
 def _row_differs(row: dict, baseline: dict) -> bool:

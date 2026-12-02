@@ -111,6 +111,13 @@ edited_df = st.data_editor(
     height=420,
     key="manual_entry_editor",
 )
+# column_config disabled=True chỉ là gợi ý phía UI (glide-data-grid) -- nó
+# không ràng buộc được giá trị data_editor trả về nếu client gửi state khác
+# đi. A là "search evidence" phải giữ nguyên tuyệt đối (CLAUDE.md mục 3) nên
+# luôn ghi đè bằng giá trị gốc đã nạp lúc upload, bất kể data_editor trả gì.
+for _col in CANDIDATE_COLUMNS:
+    edited_df[_col] = st.session_state.manual_entry_df[_col].values
+
 # Gõ rồi xoá trắng 1 ô trong data_editor trả về NaN/None cho ô đó (khác với
 # "" của mọi nơi khác trong app -- review_import.parse_review_csv, QC_checks,
 # csv_schemas đều coi "chưa điền" là "" thuần tuý). bool(nan) == True trong
@@ -121,7 +128,11 @@ edited_df = edited_df.fillna("")
 
 current_rows = edited_df.to_dict("records")
 baseline_rows = st.session_state.manual_entry_baseline_rows
-changed_idx = audit.changed_row_indices(current_rows, baseline_rows)
+try:
+    changed_idx = audit.changed_row_indices(current_rows, baseline_rows)
+except audit.DuplicateRowKeyError as e:
+    st.error(t("manual_entry.duplicate_key_error", key=e.key))
+    st.stop()
 
 first_changed_at = st.session_state.setdefault("manual_entry_first_changed_at", {})
 _now_iso = datetime.now().isoformat(timespec="seconds")
