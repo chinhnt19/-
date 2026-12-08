@@ -2,6 +2,8 @@ document/
 backup/
 scripts/
 exports/adhoc/
+exports/mermaid
+exports/charts 
 
 CLAUDE.md
 desktop.ini
