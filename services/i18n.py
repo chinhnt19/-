@@ -921,6 +921,62 @@ _STRINGS: dict[str, dict[str, str]] = {
     "candidates.suspect_checkbox": {
         "vi": "Chỉ candidate có病名疑い (S)", "ja": "病名疑い（S）がある候補のみ",
     },
+    # ---- 15-pattern filter + outcome billing-signal (ad-hoc, 2026-12-08) ----
+    "candidates.pattern15_header": {
+        "vi": "Lọc theo 15-pattern (document/B) — chỉ hiển thị, KHÔNG phải rule tự động",
+        "ja": "15パターン（document/B）フィルター — 表示のみ、ツールの自動ルールではありません",
+    },
+    "candidates.pattern15_caption": {
+        "vi": "So tên bệnh (A14) với 6 tên bệnh của 15-pattern (document/B), NFKC. "
+              "Dùng lại đúng rule exact-match của scripts/report_15patterns_scope.py. "
+              "Không đổi candidate_id, không ảnh hưởng export CSV chính thức.",
+        "ja": "病名（A14）をdocument/Bの15パターンの6病名と比較（NFKC）。"
+              "scripts/report_15patterns_scope.pyのexact-matchルールをそのまま再利用。"
+              "candidate_idは変わらず、正式CSV出力にも影響しません。",
+    },
+    "candidates.pattern15_filter_label": {"vi": "Lọc theo 15-pattern", "ja": "15パターンで絞り込み"},
+    "candidates.pattern15_all": {"vi": "Tất cả", "ja": "すべて"},
+    "candidates.pattern15_exact": {"vi": "Khớp chuẩn", "ja": "完全一致"},
+    "candidates.pattern15_variant": {"vi": "Không khớp chuẩn (biến thể)", "ja": "完全一致ではない（変異形）"},
+    "candidates.col_pattern15": {"vi": "15-pattern", "ja": "15パターン"},
+    "candidates.outcome_hint_header": {
+        "vi": "Tín hiệu kết cục từ billing (ad-hoc, chỉ tham khảo — KHÔNG xác nhận kết cục)",
+        "ja": "billingからの転帰ヒント（ad-hoc、参考のみ — 転帰を確定しません）",
+    },
+    "candidates.outcome_hint_caption": {
+        "vi": "Định nghĩa chốt theo session Thống kê kết cục 448 bệnh nhân "
+              "(scripts/report_outcome_billing_signals.py) — KHÔNG dùng bản mở rộng 8-mã/"
+              "A-B-C còn provisional, chưa được bác xác nhận, ở addendum "
+              "deliverables/session00/17_phuong_an_loc_bo_sung_ket_cuc_billing_2026-11-27.md. "
+              "Không ghi đè cột outcome chính thức (B08/B10/case_status) do reviewer điền.",
+        "ja": "定義は「転帰統計448名」セッション（scripts/report_outcome_billing_signals.py）に"
+              "固定 — まだ医師未承認のprovisional版（8コード/A-B-C分類、addendum "
+              "deliverables/session00/17_phuong_an_loc_bo_sung_ket_cuc_billing_2026-11-27.md）"
+              "は使用していません。レビュー担当者が記入する正式な転帰列（B08/B10/case_status）"
+              "は上書きしません。",
+    },
+    "candidates.col_death_signal": {"vi": "死亡 (tín hiệu billing)", "ja": "死亡（billing信号）"},
+    "candidates.death_signal_yes": {
+        "vi": "あり (có mã 死亡診断加算)", "ja": "あり（死亡診断加算コードあり）",
+    },
+    "candidates.death_signal_no": {
+        "vi": "Không thấy mã (trong phạm vi đã tải — không phải xác nhận âm tính)",
+        "ja": "コードなし（読み込んだ範囲内 — 陰性確定ではありません）",
+    },
+    "candidates.transport_note_label": {"vi": "救急搬送", "ja": "救急搬送"},
+    "candidates.transport_note_text": {
+        "vi": "Không có dữ liệu — ORCA phòng khám tại nhà không tính mã 救急搬送診療料 "
+              "(cơ sở tiếp nhận tính, không nằm trong DB này). Không được hiểu là \"0 ca\".",
+        "ja": "データなし — 在宅クリニックのORCAには救急搬送診療料は算定されません"
+              "（搬送先病院が算定するため、このDBには存在しない）。「0件」と解釈してはいけません。",
+    },
+    "candidates.planned_admission_note_label": {"vi": "計画入院", "ja": "計画入院"},
+    "candidates.planned_admission_note_text": {
+        "vi": "Chưa có quy tắc filter billing được xác nhận cho 計画入院 "
+              "(cùng vấn đề mở với B12 admission_type ở services/outcome_rates.py).",
+        "ja": "計画入院について確定したbillingフィルタ規則はまだありません"
+              "（services/outcome_rates.pyのB12 admission_typeと同じ未解決事項）。",
+    },
     # ---- Trang "Chi tiết ứng viên" (Block 6) --------------------------------
     "detail.no_candidate_selected": {"vi": "Chưa chọn candidate_id.", "ja": "candidate_idが選択されていません。"},
     "detail.link_back_to_list": {"vi": "➜ Quay lại danh sách ứng viên", "ja": "➜ 候補一覧に戻る"},

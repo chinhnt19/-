@@ -46,7 +46,14 @@ clinics_display = clinics.assign(group=group_label)
 options = clinics_display.sort_values(["group", "clinic_id"])["clinic_id"].tolist()
 
 _all_names = clinics["clinic_name"].tolist()
-_common_prefix = os.path.commonprefix(_all_names).rstrip()
+# Exclude rules/clinic_master_overrides.py's "[UNVERIFIED] <clinic_id>"
+# placeholder rows (INT-00-04) from the prefix computation -- one such name
+# in the mix makes os.path.commonprefix return "" for every real clinic
+# too, since "[UNVERIFIED..." shares no leading character with "アグリホーム
+# クリニック...". Those 3 placeholder rows fall through _short_name's
+# no-match branch below and keep their own (already short) literal name.
+_real_names = [n for n in _all_names if not n.startswith("[UNVERIFIED]")]
+_common_prefix = os.path.commonprefix(_real_names).rstrip() if _real_names else ""
 _name_by_id = clinics.set_index("clinic_id")["clinic_name"]
 
 
@@ -109,6 +116,10 @@ if st.button(t("search.run_button"), type="primary"):
         )
         result = build_candidates(disease_df, medical_df, dicts, run_meta, known_clinic_ids())
         st.session_state.last_run_result = result
+        # Ad-hoc, display-only (2026-12-08): kept only so 3_Danh_sach_ung_vien.py
+        # can compute the outcome billing-signal hint (services/
+        # pattern15_outcome_hints.py) -- never read by the official pipeline.
+        st.session_state.last_medical_df = medical_df
     st.success(t(
         "search.success_msg", run_id=run_meta.run_id, n_candidates=len(result.candidates),
         n_disease=f"{len(disease_df):,}", n_medical=f"{len(medical_df):,}",
